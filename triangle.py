@@ -6,8 +6,6 @@ from rendercanvas import BaseRenderCanvas
 from rendercanvas.auto import RenderCanvas, loop
 from wgpu.enums import TextureFormatEnum
 
-from engine.renderer import Shader
-
 import numpy as np
 
 logger = logging.getLogger(__name__)
@@ -63,9 +61,11 @@ def setup_drawing(
 
     context.configure(device=device, format=format)
 
-    myShader = Shader(path="./rsc/triangle.wgsl", kind=Shader.Kind.MIX)
+    shader_source: str
+    with open("./rsc/triangle.wgsl", mode='r') as file:
+        shader_source = file.read()
 
-    shader: wgpu.GPUShaderModule = device.create_shader_module(code=myShader.source)
+    shader: wgpu.GPUShaderModule = device.create_shader_module(code=shader_source)
     pipeline_layout = device.create_pipeline_layout(bind_group_layouts=[])
 
     pipeline_kwargs = wgpu.RenderPipelineDescriptor(
@@ -94,12 +94,10 @@ def setup_drawing(
     return get_draw_function(context, device, render_pipeline, vertex_buffer)
 
 def get_draw_function(
-    device: wgpu.GPUDevice,
-    queue: wgpu.GPUQueue,
     context: wgpu.GPUCanvasContext,
+    device: wgpu.GPUDevice,
     pipeline: wgpu.GPURenderPipeline,
     vertex_buffer: wgpu.GPUBuffer,
-    num_vertices: int,
 ) -> Callable[[], None]:
     def draw_frame() -> None:
         current_texture = context.get_current_texture()
@@ -120,9 +118,9 @@ def get_draw_function(
         render_pass.set_pipeline(pipeline)
         # render_pass.set_bind_group(0, no_bind_group)
         render_pass.set_vertex_buffer(0, vertex_buffer)
-        render_pass.draw(num_vertices, 1, 0, 0)
+        render_pass.draw(3, 1, 0, 0)
         render_pass.end()
-        queue.submit([command_encoder.finish()])
+        device.queue.submit([command_encoder.finish()])
 
     return draw_frame
 
