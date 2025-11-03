@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from typing import Self
 
+import wgpu
+
 
 class ShaderDataType(Enum):
     _None = auto
@@ -80,6 +82,33 @@ class BufferElement:
             case _:
                 return 0
 
+    def to_wgpu_vertex_format(self) -> str:
+        match self.data_type:
+            case ShaderDataType.Float:
+                return wgpu.VertexFormat.float32
+            case ShaderDataType.Float2:
+                return wgpu.VertexFormat.float32x2
+            case ShaderDataType.Float3:
+                return wgpu.VertexFormat.float32x3
+            case ShaderDataType.Float4:
+                return wgpu.VertexFormat.float32x4
+            case ShaderDataType.Mat3:
+                return ""#oops more logic with wgpu-py
+            case ShaderDataType.Mat4:
+                return ""#oops more logic with wgpu-py
+            case ShaderDataType.Int:
+                return wgpu.VertexFormat.sint32
+            case ShaderDataType.Int2:
+                return wgpu.VertexFormat.sint32x2
+            case ShaderDataType.Int3:
+                return wgpu.VertexFormat.sint32x3
+            case ShaderDataType.Int4:
+                return wgpu.VertexFormat.sint32x4
+            case ShaderDataType.Bool:
+                return wgpu.VertexFormat.uint32
+            case _:
+                return ""
+
 
 class BufferLayout:
     _elements: list[BufferElement] | None = None
@@ -117,7 +146,7 @@ class UniformBuffer:
 
 class VertexBuffer:
     label: str | None = None
-    size: int = 0
+    _layout: BufferLayout | None
 
 
 class IndexBuffer:
